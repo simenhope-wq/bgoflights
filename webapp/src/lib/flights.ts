@@ -131,6 +131,25 @@ export function todayInOslo(): string {
   }).format(new Date());
 }
 
+/**
+ * Whether the board should wear its festive December skin — recurring every
+ * year on its own: the check is just "is the month December", so it turns
+ * on 1 December and off again 1 January without any year hardcoded anywhere.
+ * Reads Oslo-local "today", not the date currently being viewed, so paging
+ * back to a November date in early December does not turn the theme off.
+ */
+export function isChristmasSeason(): boolean {
+  // ?xmas=1 / ?xmas=0 in the URL forces it on/off, for testing outside
+  // December without touching the system clock — never read in a context
+  // without a URL (SSR/tests), and ignored unless explicitly present.
+  if (typeof window !== "undefined") {
+    const forced = new URLSearchParams(window.location.search).get("xmas");
+    if (forced === "1") return true;
+    if (forced === "0") return false;
+  }
+  return todayInOslo().slice(5, 7) === "12";
+}
+
 /** Shift a YYYY-MM-DD date by whole days. */
 export function shiftDate(date: string, days: number): string {
   const d = new Date(`${date}T12:00:00Z`);

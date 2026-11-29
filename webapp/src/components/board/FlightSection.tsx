@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useNow } from "@/hooks/use-now";
 import {
@@ -29,6 +29,10 @@ interface FlightSectionProps {
   getCopyBlocks: (shift?: "day" | "night") => CopyBlock[];
   /** Overrides the kind-based title ("Ankomst"/"Avgang") — e.g. "Ankomst Territorial". */
   title?: string;
+  /** December-only festive skin, passed straight through to SectionPlate. */
+  festive?: boolean;
+  /** Extra festive artwork anchored to the plate's own corner — see SectionPlate. */
+  plateDecoration?: ReactNode;
 }
 
 /** Flap counts per column — fixed, like the real hardware.
@@ -53,6 +57,8 @@ export function FlightSection({
   flipKey,
   getCopyBlocks,
   title: titleOverride,
+  festive,
+  plateDecoration,
 }: FlightSectionProps) {
   // Ticks every minute so a landing fades once it passes the hour mark.
   const now = useNow();
@@ -66,13 +72,18 @@ export function FlightSection({
   const showTrack = flights.some(isTrackable);
 
   return (
-    // Avgang and Ankomst butt straight together — their borders overlap by 1px.
-    <section className="-mt-px first:mt-0">
+    // Avgang and Ankomst normally butt straight together — their borders
+    // overlap by 1px. In the festive skin they get a bit of daylight (snow)
+    // between them instead, by request, so each reads as its own little
+    // lit sign rather than one continuous strip.
+    <section className={cn("first:mt-0", festive ? "mt-3" : "-mt-px")}>
       {/* Yellow signage plate */}
       <SectionPlate
         title={title}
         arriving={isArrivals}
         note={loading ? "· · ·" : `${flights.length} fly`}
+        festive={festive}
+        decoration={plateDecoration}
       />
 
       {/* The board itself */}
@@ -80,7 +91,7 @@ export function FlightSection({
         className="overflow-x-auto rounded-b-[3px] border border-board-frame px-3 pb-3 pt-2.5 shadow-[0_10px_28px_-18px_rgba(0,0,0,0.65)]"
         style={{
           background:
-            "radial-gradient(120% 120% at 50% 0%, hsl(var(--board)) 0%, hsl(var(--board-deep)) 100%)",
+            "radial-gradient(160% 140% at 50% -15%, hsl(var(--board)) 0%, hsl(var(--board-mid)) 45%, hsl(var(--board-deep)) 100%)",
         }}
       >
         <div className="text-[12px] leading-tight sm:text-[18px]">

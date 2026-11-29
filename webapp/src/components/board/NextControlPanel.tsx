@@ -138,7 +138,7 @@ function ControlRow({
           icon above, and (since "UT" and "INN" aren't the same length)
           throwing the two labels out of alignment with each other as well.
           text-left overrides that inheritance. */}
-      <span className="w-8 shrink-0 text-left font-signage text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+      <span className="w-8 shrink-0 text-left font-signage text-[15px] uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </span>
       {/* Width tracks the text itself (no fixed reservation) — "FERDIG" is
@@ -149,7 +149,7 @@ function ControlRow({
         value={text}
         width={text.length}
         flipKey={text}
-        className={cn("flap-title text-[12px] sm:text-[18px]", TONE_CLASS[tone], flashing && "flap-flashing")}
+        className={cn("flap-title text-[16px] sm:text-[22px]", TONE_CLASS[tone], flashing && "flap-flashing")}
         ariaLabel={`${label} ${text}`}
       />
     </div>
@@ -262,14 +262,14 @@ export function NextControlPanel({
         layout === "row" ? "items-center text-center" : "text-left"
       )}
     >
-      <span className="flex items-center gap-1.5 font-signage text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+      <span className="flex items-center justify-center gap-1.5 font-signage text-[15px] uppercase tracking-[0.14em] text-muted-foreground">
         <img
           src="/icons/next-control.png"
           alt=""
           aria-hidden="true"
-          className="h-3.5 w-3.5 shrink-0"
+          className="h-[18px] w-[18px] shrink-0"
         />
-        Neste kontroll:
+        Neste kontroll
       </span>
       {layout === "row" ? (
         <div className="flex items-center gap-5">

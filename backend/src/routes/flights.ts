@@ -30,9 +30,16 @@ const querySchema = z.object({
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
-/** Avinor keeps 48h of history and roughly a week of published schedule. */
+/**
+ * Avinor keeps 48h of history. Forward, its XmlFeed itself stops returning
+ * new flights past exactly 336h (14 days) out — confirmed directly against
+ * the live feed (2026-11-29): requesting TimeTo beyond 336 returns the exact
+ * same flight count and last schedule_time as TimeTo=336 itself. The app
+ * used to cap at 300h (12.5 days), cutting the board off a day and a half
+ * before Avinor's own data actually runs out — raised to match it exactly.
+ */
 const MAX_HOURS_BACK = 48;
-const MAX_HOURS_FORWARD = 300;
+const MAX_HOURS_FORWARD = 336;
 
 /**
  * Only status "E" ("Ny tid") means Avinor has published a *new* time for the

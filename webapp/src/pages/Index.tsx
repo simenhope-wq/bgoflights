@@ -4,14 +4,15 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/board/CopyButton";
 import { DateStepper } from "@/components/board/DateStepper";
-import { LocalTimeBox } from "@/components/board/LocalTimeBox";
+import { SevenSegmentClock } from "@/components/board/SevenSegmentClock";
 import { FlightSection } from "@/components/board/FlightSection";
 import { ControlChime } from "@/components/board/ControlChime";
 import { FeedStatusBadge, type FeedStatus } from "@/components/board/FeedStatusBadge";
+import { FestiveLights } from "@/components/board/FestiveLights";
+import { FestiveSnow } from "@/components/board/FestiveSnow";
 import { NextControlPanel } from "@/components/board/NextControlPanel";
 import { playChime } from "@/lib/chime";
 import { OsloClock } from "@/components/board/OsloClock";
-import { SplitFlapText } from "@/components/board/SplitFlapText";
 import { WeatherBadge } from "@/components/board/WeatherBadge";
 import { useFlightBoard } from "@/hooks/use-flight-board";
 import { useNow } from "@/hooks/use-now";
@@ -25,6 +26,7 @@ import {
   currentShiftInOslo,
   emptyCoverage,
   formatLongDate,
+  isChristmasSeason,
   isStaleForTerritorial,
   shiftDate,
   todayInOslo,
@@ -45,6 +47,10 @@ const emptyBoard = (date: string): FlightBoard => ({
 });
 
 const Index = () => {
+  // December only, by Oslo-local "today" — see isChristmasSeason. A plain
+  // boolean, not state: it only changes at midnight on 1 Dec/1 Jan, which a
+  // page reload around then will naturally pick up.
+  const festive = isChristmasSeason();
   const [date, setDate] = useState<string>(() => todayInOslo());
   // Defaults to whichever shift is actually running when the board is
   // opened (day before the 15:00 handover, night from then on) rather than
@@ -247,7 +253,14 @@ const Index = () => {
 
   return (
     <main
-      className={cn("min-h-screen bg-background bg-cover bg-center bg-fixed", kioskMode && "kiosk-mode")}
+      className={cn(
+        "min-h-screen bg-background bg-cover bg-center bg-fixed",
+        kioskMode && "kiosk-mode",
+        // Brightens the header's various muted/dimmed grays (NESTE KONTROLL,
+        // weather, Alle/Territorial, Kopier-knappene) now that the dark strip
+        // behind them is gone in festive mode — see index.css.
+        festive && "xmas-theme"
+      )}
       // <main> itself (not sticky, not fixed-positioned) carries the photo —
       // this exact combination was already proven to render correctly and
       // to coexist fine with sticky descendants. The wash bug only ever
@@ -257,9 +270,31 @@ const Index = () => {
       // tints translucently over this photo instead.
       style={{
         backgroundImage:
-          "linear-gradient(hsl(var(--background) / 0.35), hsl(var(--background) / 0.35)), url(/backgrounds/hangar-night.jpg)",
+          "linear-gradient(hsl(var(--background) / 0.35), hsl(var(--background) / 0.35)), " +
+          (festive ? "url(/backgrounds/christmas-tower.jpg)" : "url(/backgrounds/hangar-night.jpg)"),
       }}
     >
+      {festive ? <FestiveSnow /> : null}
+      {/* Pinned to the page's own corner, well clear of the centred
+          column, rather than sitting inline with the rest of the header —
+          see SevenSegmentClock. Hidden until there's room to spare beside
+          the board. */}
+      {/* top-9 (36px) lines its top bracket up flush with the bottom of
+          the black sticky bar above, so it reads as bolted straight into
+          it rather than floating free of it. */}
+      <SevenSegmentClock className="fixed right-8 top-9 z-30 hidden xl:block" />
+      {/* Santa used to be pinned to a specific section plate's corner —
+          now a single instance, fixed to the page's own bottom-right
+          corner regardless of scroll position or which sections are on
+          screen. */}
+      {festive ? (
+        <img
+          src="/festive-santa.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none fixed bottom-0 right-0 z-20 hidden w-[96px] sm:block sm:w-[117px] md:w-[138px]"
+        />
+      ) : null}
       <div className="sticky top-0 z-20 border-b border-rule bg-black">
         <div className="relative mx-auto flex h-8 max-w-4xl items-center justify-between gap-3 px-5 font-signage text-[9px] uppercase tracking-[0.24em] text-muted-foreground sm:h-9 sm:px-8 sm:text-[10px]">
           <span className="flex min-w-0 items-center gap-2">
@@ -299,6 +334,8 @@ const Index = () => {
         </div>
       </div>
 
+      {festive ? <FestiveLights /> : null}
+
       {/* Wide enough for the 18px flaps to lay out at full column width. */}
       <div className="mx-auto max-w-4xl px-5 pb-24 pt-2 sm:px-8 sm:pt-3">
         <header className="flex flex-col items-center text-center">
@@ -323,14 +360,27 @@ const Index = () => {
             </div>
             <div className="flex justify-center">
               <div className="relative inline-flex">
-                <h1 className="flex justify-center">
-                  <SplitFlapText
-                    value="FLESLAND"
-                    width={8}
-                    className="flap-title text-[2.1rem] text-flap-ink sm:text-5xl"
-                    ariaLabel="Flesland"
-                  />
-                </h1>
+                {festive ? (
+                  <h1 className="flex justify-center">
+                    <img
+                      src="/flesland-xmas-header.png"
+                      alt="Flesland"
+                      // Tailwind's base styles cap <img> at max-width: 100%
+                      // of its container, which clamped the width to the
+                      // grid column's track while height kept growing —
+                      // max-w-none lets it scale both dimensions together.
+                      className="h-[55px] w-auto max-w-none sm:h-[81px]"
+                    />
+                  </h1>
+                ) : (
+                  <h1 className="flex justify-center">
+                    <img
+                      src="/flesland-header.jpg"
+                      alt="Flesland"
+                      className="h-[41px] w-auto max-w-none rounded-[3px] sm:h-[60px]"
+                    />
+                  </h1>
+                )}
                 <div className="absolute left-full top-1/2 ml-3 -translate-y-1/2 whitespace-nowrap">
                   <WeatherBadge />
                 </div>
@@ -339,14 +389,24 @@ const Index = () => {
             <div className="hidden sm:flex sm:justify-end">{muteToggle}</div>
           </div>
           <div className="hidden sm:mt-3 sm:block">
-            <DateStepper date={date} onShift={shift} onToday={() => setDate(todayInOslo())} />
-          </div>
-          <div className="hidden sm:mt-1 sm:flex sm:justify-center">
-            <LocalTimeBox />
+            <DateStepper
+              date={date}
+              onShift={shift}
+              onToday={() => setDate(todayInOslo())}
+              onPick={setDate}
+            />
           </div>
         </header>
 
-        <div className="sticky top-[33px] z-10 -mx-5 mt-1 border-b border-foreground/15 bg-background/55 px-5 py-2 sm:top-[37px] sm:-mx-8 sm:mt-1 sm:px-8 sm:py-3">
+        <div
+          className={cn(
+            "sticky top-[33px] z-10 -mx-5 mt-1 px-5 py-2 sm:top-[37px] sm:-mx-8 sm:mt-1 sm:px-8 sm:py-3",
+            // The dark tinted strip is dropped for the festive backdrop — it
+            // read as a solid black bar across the snowy photo; the rest of
+            // the year it still sits over the (darker) hangar photo as before.
+            festive ? null : "border-b border-foreground/15 bg-background/55"
+          )}
+        >
           {/* Phone: the stepper is centred on the page and the refresh button
               floats at the right, level with it. */}
           <div className="relative flex items-center justify-center gap-2 sm:hidden">
@@ -432,8 +492,9 @@ const Index = () => {
         ) : null}
 
         {/* 12px matches the control bar's bottom padding, so the grey rule sits
-            with equal air above and below it. */}
-        <div className="mt-2.5 sm:mt-3">
+            with equal air above and below it — pulled in a touch tighter in
+            festive mode only, per request, so the boards sit slightly higher. */}
+        <div className={cn("mt-2.5 sm:mt-3", festive && "mt-0 sm:mt-0.5")}>
           {showTerritorial ? (
             <FlightSection
               kind="arrivals"
@@ -442,6 +503,7 @@ const Index = () => {
               loading={isLoading}
               flipKey={`${rawBoard.date}-territorial`}
               getCopyBlocks={() => buildTerritorialBlocks(territorialFlights)}
+              festive={festive}
             />
           ) : (
             <>
@@ -451,6 +513,7 @@ const Index = () => {
                 loading={isLoading}
                 flipKey={`${board.date}-${shiftFilter ?? "all"}`}
                 getCopyBlocks={(shift) => buildSectionBlocks(board, "departures", shift)}
+                festive={festive}
               />
               <FlightSection
                 kind="arrivals"
@@ -458,6 +521,7 @@ const Index = () => {
                 loading={isLoading}
                 flipKey={`${board.date}-${shiftFilter ?? "all"}`}
                 getCopyBlocks={(shift) => buildSectionBlocks(board, "arrivals", shift)}
+                festive={festive}
               />
             </>
           )}

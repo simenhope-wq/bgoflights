@@ -62,7 +62,7 @@ function JetBoard({
         className="overflow-x-auto rounded-b-[3px] border border-board-frame px-3 pb-3 pt-2.5 shadow-[0_10px_28px_-18px_rgba(0,0,0,0.65)]"
         style={{
           background:
-            "radial-gradient(120% 120% at 50% 0%, hsl(var(--board)) 0%, hsl(var(--board-deep)) 100%)",
+            "radial-gradient(160% 140% at 50% -15%, hsl(var(--board)) 0%, hsl(var(--board-mid)) 45%, hsl(var(--board-deep)) 100%)",
         }}
       >
         <div className="text-[12px] leading-tight sm:text-[18px]">

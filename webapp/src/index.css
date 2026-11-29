@@ -45,8 +45,14 @@
     --rule: 220 12% 90%;
 
     /* Split-flap board */
-    --board: 220 9% 12%;
-    --board-deep: 220 12% 8%;
+    /* Was 220 9% 12% / 220 12% 8% — only 4 points apart, so the "lit from
+       above" radial-gradient panels (FlightSection, PrivateJetSection,
+       DateStepper, Login) barely showed any fade. Widened the spread (and
+       added a mid stop) to match the richer, darker panel look worked out
+       on the festive skin, now used everywhere. */
+    --board: 220 9% 22%;
+    --board-mid: 220 10% 13%;
+    --board-deep: 220 14% 2.5%;
     --board-frame: 30 6% 26%;
     --flap: 220 8% 17%;
     --flap-top: 220 8% 20%;
@@ -65,6 +71,12 @@
     --plate-rim: 41 100% 50%;
     /* Near-black used for the plate's text and its round icon badge */
     --plate-ink: 30 10% 12%;
+    /* The lamp hot-spot and the inner-shadow tint below — both independent
+       of --plate/--plate-edge/--plate-rim so the festive red variant can
+       override them too (they used to be hardcoded yellow/amber, which is
+       exactly what made the red plate look orange). */
+    --plate-glow: 51 100% 55%;
+    --plate-shadow: 30 95% 34%;
 
     --radius: 0.25rem;
 
@@ -148,7 +160,7 @@
        reads as lit from the falloff, not from a bright blob. */
     radial-gradient(
       120% 170% at 50% 44%,
-      hsl(51 100% 55% / 0.3) 0%,
+      hsl(var(--plate-glow) / 0.3) 0%,
       transparent 68%
     ),
     /* Left and right ends fall off far less than the long edges */
@@ -174,8 +186,8 @@
   box-shadow:
     inset 0 2px 0 hsl(var(--plate-ink) / 0.92),
     inset 0 -2px 0 hsl(var(--plate-ink) / 0.92),
-    inset 0 6px 8px -6px hsl(30 95% 34% / 0.3),
-    inset 0 -6px 8px -6px hsl(30 95% 34% / 0.3);
+    inset 0 6px 8px -6px hsl(var(--plate-shadow) / 0.3),
+    inset 0 -6px 8px -6px hsl(var(--plate-shadow) / 0.3);
 }
 
 /* ---------------------------------------------------------------------------
@@ -274,3 +286,245 @@
   zoom: 1.3;
 }
 
+
+/* ---------------------------------------------------------------------------
+   Christmas theme (December only — see isChristmasSeason in lib/flights.ts)
+   A seasonal reskin layered on top of the real board: a festive red plate
+   instead of signage yellow, a candy-cane rule under it, a drift of snow on
+   top of things, fairy lights under the status bar, and gentle falling snow
+   behind everything. None of this runs outside December.
+--------------------------------------------------------------------------- */
+
+/* A richer, slightly darker gray fade per flap for the festive skin —
+   same idea as the normal two-tone split, just a touch more graphite/
+   charcoal. The first attempt here added a heavy bevel (big inset blur +
+   bigger radius + wider gaps), which only works at the large title size —
+   at the tiny row-level cells (a few px tall) that same shadow blew out
+   past the box and turned each flap into an odd notch shape. Kept this one
+   deliberately subtle so the shape stays a clean little rectangle at every
+   size. */
+.xmas-theme .flap-cell {
+  /* Top and bottom leaf now read as the same even gray — only the thin
+     seam line (.flap-cell::after) marks the split — rather than the
+     strong light-top/dark-bottom contrast that was here before. */
+  background: linear-gradient(
+    to bottom,
+    hsl(220 8% 21%) 0%,
+    hsl(220 8% 21%) 49.3%,
+    hsl(220 9% 18%) 50.7%,
+    hsl(220 9% 18%) 100%
+  );
+  box-shadow:
+    inset 0 0 0 0.5px hsl(220 25% 2% / 0.9),
+    inset 0 1px 0 hsl(0 0% 100% / 0.08);
+}
+
+/* The signage plate's own gradient is built from --plate/--plate-edge/
+   --plate-rim/--plate-ink (see "Backlit signage plate" above) — overriding
+   just those on the festive variant reuses the exact same lit-panel effect,
+   now red instead of chrome-yellow, no duplicated gradient code needed. */
+.signage-plate.festive {
+  /* --plate-ink still drives the title text / icon-badge circle color
+     (SectionPlate renders those itself, not part of the photo below), kept
+     at the same cream used before so they read clearly against the photo's
+     red fabric. --plate is no longer used for a gradient/box-shadow here,
+     but SectionPlate's plane icon is colored via the Tailwind `text-plate`
+     utility (color: hsl(var(--plate))), so it must stay overridden to red
+     here too or the icon falls back to the root default (yellow). */
+  --plate-ink: 45 38% 95%;
+  --plate: 355 88% 42%;
+  /* A real photo (snow drift, fairy lights, icicles, woven red fabric, a
+     candy-cane rule along the bottom) stretched to fill the plate exactly,
+     replacing the procedural gradient — see SectionPlate.tsx, which no
+     longer renders its own CSS snowcap/stripe since the photo already has
+     both baked in. Non-uniform stretch (100% 100%) rather than cover/contain
+     so it always fills the plate's actual box exactly, at whatever width
+     that section happens to be. */
+  background-image: url("/backgrounds/christmas-plate.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  /* The photo already draws its own edges (snow, candy stripe) — the plain
+     rectangular frame rule/border/shadow from the base rule would just cut
+     across those as a second, conflicting edge. */
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* The sticky control strip's own dark tinted background is dropped in
+   festive mode (see Index.tsx) so the snowy photo shows through — but that
+   strip is what gave "Neste kontroll", the weather line, Alle/Territorial
+   and the Kopier-knapper enough contrast to read as muted-grey-on-black.
+   Against the brighter photo those same classes just look washed out, so
+   this brightens exactly those (by their literal utility class names,
+   same trick as the rest of this file) to full white — not the base
+   --foreground/--muted-foreground tokens themselves, which plenty of
+   full-opacity text elsewhere still relies on unchanged. */
+.xmas-theme [class~="text-muted-foreground"],
+.xmas-theme [class~="text-board/60"],
+.xmas-theme [class~="dark:text-foreground/60"],
+.xmas-theme [class~="text-board/75"],
+.xmas-theme [class~="dark:text-foreground/80"] {
+  color: hsl(var(--foreground));
+}
+
+/* The "Neste kontroll" icon is a flat dark PNG glyph, not text/an SVG using
+   currentColor, so it needs its own fix — crushes it to black (keeping its
+   transparency) then inverts to white, the standard trick for recoloring a
+   flat monochrome icon asset without a second white-variant file. */
+.xmas-theme img[src="/icons/next-control.png"] {
+  filter: brightness(0) invert(1);
+}
+
+/* Candy-cane rule, sitting inside the plate's own border at its bottom edge. */
+.festive-stripe {
+  height: 5px;
+  background: repeating-linear-gradient(
+    135deg,
+    hsl(45 38% 95%) 0,
+    hsl(45 38% 95%) 9px,
+    hsl(355 88% 42%) 9px,
+    hsl(355 88% 42%) 18px
+  );
+}
+
+/* A drift of snow sitting on top of a plate or the title — anchor it on any
+   `position: relative` element. */
+.snowcap {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  /* Raised so less of the drift hangs down over the plate/title below it —
+     mostly sits above the edge now, just grazing it. */
+  top: -15px;
+  height: 22px;
+  pointer-events: none;
+  border-radius: 8px 8px 0 0;
+  background:
+    radial-gradient(ellipse 50% 100% at 50% 0, hsl(45 38% 97%) 97%, transparent 100%) 0 8px/42px 11px repeat-x,
+    radial-gradient(ellipse 50% 100% at 50% 0, hsl(45 38% 97%) 97%, transparent 100%) 13px 8px/68px 15px repeat-x,
+    linear-gradient(hsl(45 38% 97%), hsl(45 38% 97%)) 0 0/100% 9px no-repeat;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.2));
+}
+
+/* Fairy-light wire, strung under the sticky status bar. */
+.festive-wire {
+  position: relative;
+  height: 15px;
+  background: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 93%,
+      hsl(150 14% 28%) 94%,
+      hsl(150 14% 28%) 100%,
+      transparent 101%
+    )
+    0 0 / 64px 15px repeat-x;
+}
+.festive-bulb {
+  display: inline-block;
+  width: 8px;
+  height: 11px;
+  border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+  animation: festive-twinkle 2.6s ease-in-out infinite;
+}
+.festive-bulb.red {
+  background: #ff5a5f;
+  box-shadow: 0 0 10px 2px rgba(255, 90, 95, 0.55);
+}
+.festive-bulb.gold {
+  background: #ffd166;
+  box-shadow: 0 0 10px 2px rgba(255, 209, 102, 0.55);
+}
+.festive-bulb.green {
+  background: #5fe08f;
+  box-shadow: 0 0 10px 2px rgba(95, 224, 143, 0.5);
+}
+.festive-bulb.d1 {
+  animation-delay: 0.65s;
+}
+.festive-bulb.d2 {
+  animation-delay: 1.3s;
+}
+.festive-bulb.d3 {
+  animation-delay: 1.95s;
+}
+@keyframes festive-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* Falling snow — three depths, fixed over the whole page, never blocking
+   clicks. Each layer sits above its own container by exactly its fall
+   distance and animates down by that same distance, so the tiled background
+   loops with no visible seam. */
+.festive-snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 40;
+}
+.festive-snow .layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  will-change: transform;
+}
+.festive-snow .s1 {
+  top: -360px;
+  height: calc(100% + 360px);
+  opacity: 0.82;
+  background-size: 320px 320px;
+  animation: festive-fall1 24s linear infinite;
+  background-image: radial-gradient(circle at 40px 60px, #fff 0 2px, transparent 2.6px),
+    radial-gradient(circle at 230px 290px, #fff 0 2.2px, transparent 2.8px),
+    radial-gradient(circle at 330px 140px, #fff 0 1.8px, transparent 2.4px),
+    radial-gradient(circle at 150px 200px, #fff 0 2px, transparent 2.6px);
+}
+.festive-snow .s2 {
+  top: -280px;
+  height: calc(100% + 280px);
+  opacity: 0.58;
+  background-size: 250px 250px;
+  animation: festive-fall2 32s linear infinite;
+  background-image: radial-gradient(circle at 20px 120px, #fff 0 1.4px, transparent 2px),
+    radial-gradient(circle at 180px 40px, #fff 0 1.4px, transparent 2px),
+    radial-gradient(circle at 260px 210px, #fff 0 1.6px, transparent 2.2px);
+}
+.festive-snow .s3 {
+  top: -200px;
+  height: calc(100% + 200px);
+  opacity: 0.4;
+  background-size: 180px 180px;
+  animation: festive-fall3 42s linear infinite;
+  background-image: radial-gradient(circle at 30px 30px, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 130px 90px, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 80px 160px, #fff 0 1px, transparent 1.5px);
+}
+@keyframes festive-fall1 {
+  to {
+    transform: translateY(360px);
+  }
+}
+@keyframes festive-fall2 {
+  to {
+    transform: translateY(280px);
+  }
+}
+@keyframes festive-fall3 {
+  to {
+    transform: translateY(200px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-snow .layer,
+  .festive-bulb {
+    animation: none;
+  }
+}

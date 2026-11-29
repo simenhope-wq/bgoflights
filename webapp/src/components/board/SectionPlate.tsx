@@ -10,6 +10,16 @@ interface SectionPlateProps {
   note: string;
   /** Optional controls pinned to the right end of the plate. */
   actions?: ReactNode;
+  /** December-only festive skin — red plate, a snow drift, a candy-cane rule
+   *  under it — see isChristmasSeason in lib/flights.ts. */
+  festive?: boolean;
+  /**
+   * Extra festive artwork anchored to this plate's own bottom-right corner
+   * (the plate div below is already `relative`) — e.g. the Santa image,
+   * which needs to stand against the yellow title bar itself, not get
+   * pulled down to the bottom of the much taller flight-list box under it.
+   */
+  decoration?: ReactNode;
 }
 
 /**
@@ -17,12 +27,18 @@ interface SectionPlateProps {
  * airport "Departures" sign: a flat chrome-yellow panel with a dark rule top
  * and bottom, a round near-black icon badge, and heavy dark lettering.
  */
-export function SectionPlate({ title, arriving, note, actions }: SectionPlateProps) {
+export function SectionPlate({ title, arriving, note, actions, festive, decoration }: SectionPlateProps) {
   return (
     <div
       className={cn(
-        "signage-plate flex flex-wrap items-center justify-between gap-2 rounded-t-[3px]",
-        "border border-b-0 border-board-frame px-3 py-2.5"
+        "signage-plate relative flex flex-wrap items-center justify-between gap-2 rounded-t-[3px]",
+        "border border-b-0 border-board-frame px-3",
+        // The photo plate reads a touch squat at the old py-2.5 — a few
+        // extra pixels of vertical padding brings it back to the old box
+        // height (the background photo just stretches to fill, same as
+        // before).
+        festive ? "py-[18px]" : "py-2.5",
+        festive && "festive"
       )}
     >
       <div className="flex items-center gap-2.5">
@@ -52,6 +68,7 @@ export function SectionPlate({ title, arriving, note, actions }: SectionPlatePro
           className="h-5 w-5 shrink-0 opacity-80 sm:h-6 sm:w-6"
         />
       </div>
+      {decoration}
     </div>
   );
 }
